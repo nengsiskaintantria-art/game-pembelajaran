@@ -1,0 +1,353 @@
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+    background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.game-container {
+    background: #ffffff;
+    width: 100%;
+    max-width: 500px;
+    padding: 30px;
+    border-radius: 16px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+    text-align: center;
+}
+
+.screen {
+    display: none;
+}
+
+.screen.active {
+    display: block;
+    animation: fadeIn 0.4s ease;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+h1 {
+    color: #2c3e50;
+    margin-bottom: 10px;
+}
+
+h2 {
+    color: #2c3e50;
+    font-size: 1.3rem;
+    margin: 20px 0;
+    min-height: 55px;
+}
+
+p {
+    color: #555;
+    margin-bottom: 20px;
+}
+
+.hud {
+    display: flex;
+    justify-content: space-between;
+    font-weight: bold;
+    color: #34495e;
+    margin-bottom: 10px;
+    font-size: 0.95rem;
+}
+
+#timer {
+    color: #e74c3c;
+}
+
+.progress-bar {
+    width: 100%;
+    height: 8px;
+    background: #ecf0f1;
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 15px;
+}
+
+#progress-fill {
+    height: 100%;
+    width: 0%;
+    background: #4facfe;
+    transition: width 0.3s ease;
+}
+
+.options-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+}
+
+.btn {
+    padding: 12px 20px;
+    border: none;
+    border-radius: 8px;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: transform 0.1s, background-color 0.2s;
+}
+
+.btn:active {
+    transform: scale(0.98);
+}
+
+.primary-btn {
+    background: #2ecc71;
+    color: white;
+    font-weight: bold;
+    width: 100%;
+}
+
+.primary-btn:hover {
+    background: #27ae60;
+}
+
+.option-btn {
+    background: #f1f5f9;
+    color: #2c3e50;
+    border: 2px solid #e2e8f0;
+    font-weight: 500;
+}
+
+.option-btn:hover:not(:disabled) {
+    background: #e2e8f0;
+}
+
+.option-btn.correct {
+    background: #2ecc71;
+    color: white;
+    border-color: #27ae60;
+}
+
+.option-btn.wrong {
+    background: #e74c3c;
+    color: white;
+    border-color: #c0392b;
+}
+
+.feedback {
+    margin-top: 15px;
+    font-weight: bold;
+    min-height: 24px;
+}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tebak Kilat - Game Pembelajaran Interaktif</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="game-container">
+        <!-- Layar Awal -->
+        <div id="start-screen" class="screen active">
+            <h1>Tebak Kilat ⚡</h1>
+            <p>Uji pengetahuanmu dengan menjawab soal sebelum waktu habis!</p>
+            <button id="start-btn" class="btn primary-btn">Mulai Main</button>
+        </div>
+
+        <!-- Layar Permainan -->
+        <div id="quiz-screen" class="screen">
+            <div class="hud">
+                <span id="question-counter">Soal 1/5</span>
+                <span id="timer">⏱️ 15s</span>
+                <span id="score">Skor: 0</span>
+            </div>
+            <div class="progress-bar">
+                <div id="progress-fill"></div>
+            </div>
+            <h2 id="question-text">Pertanyaan akan muncul di sini?</h2>
+            <div id="options-container" class="options-grid">
+                <!-- Tombol pilihan jawaban digenerate lewat JS -->
+            </div>
+            <div id="feedback" class="feedback"></div>
+        </div>
+
+        <!-- Layar Hasil -->
+        <div id="result-screen" class="screen">
+            <h2>Permainan Selesai! 🎉</h2>
+            <p id="final-score-text">Skor Akhir: 0</p>
+            <p id="result-message"></p>
+            <button id="restart-btn" class="btn primary-btn">Main Lagi</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
+// Bank Soal (Bisa disesuaikan dengan tema materi apa saja)
+const questions = [
+    {
+        question: "Apa bahasa Inggris dari 'Kuping'?",
+        options: ["Nose", "Ear", "Mouth", "Eye"],
+        answer: 1 // Indeks jawaban benar (dimulai dari 0)
+    },
+    {
+        question: "Tumbuhan hijau membuat makanannya sendiri melalui proses...",
+        options: ["Respirasi", "Adaptasi", "Fotosintesis", "Evaporasi"],
+        answer: 2
+    },
+    {
+        question: "Kalimat 'She ___ to school every day' paling tepat diisi dengan:",
+        options: ["go", "goes", "going", "went"],
+        answer: 1
+    },
+    {
+        question: "Planet terdekat dari Matahari adalah...",
+        options: ["Venus", "Mars", "Bumi", "Merkurius"],
+        answer: 3
+    },
+    {
+        question: "Antonim (lawan kata) dari 'Big' adalah...",
+        options: ["Large", "Tall", "Small", "Fast"],
+        answer: 2
+    }
+];
+
+let currentQuestionIndex = 0;
+let score = 0;
+let timeLeft = 15;
+let timerInterval;
+
+// Seleksi Elemen DOM
+const startScreen = document.getElementById('start-screen');
+const quizScreen = document.getElementById('quiz-screen');
+const resultScreen = document.getElementById('result-screen');
+
+const startBtn = document.getElementById('start-btn');
+const restartBtn = document.getElementById('restart-btn');
+const questionText = document.getElementById('question-text');
+const optionsContainer = document.getElementById('options-container');
+const questionCounter = document.getElementById('question-counter');
+const timerDisplay = document.getElementById('timer');
+const scoreDisplay = document.getElementById('score');
+const progressFill = document.getElementById('progress-fill');
+const feedback = document.getElementById('feedback');
+
+startBtn.addEventListener('click', startGame);
+restartBtn.addEventListener('click', startGame);
+
+function startGame() {
+    currentQuestionIndex = 0;
+    score = 0;
+    scoreDisplay.textContent = `Skor: ${score}`;
+    
+    startScreen.classList.remove('active');
+    resultScreen.classList.remove('active');
+    quizScreen.classList.add('active');
+    
+    loadQuestion();
+}
+
+function loadQuestion() {
+    clearInterval(timerInterval);
+    feedback.textContent = "";
+    timeLeft = 15;
+    updateTimerDisplay();
+
+    const currentQ = questions[currentQuestionIndex];
+    questionText.textContent = currentQ.question;
+    questionCounter.textContent = `Soal ${currentQuestionIndex + 1}/${questions.length}`;
+    
+    // Update progress bar
+    const progressPercent = ((currentQuestionIndex) / questions.length) * 100;
+    progressFill.style.width = `${progressPercent}%`;
+
+    // Bersihkan pilihan lama dan buat tombol baru
+    optionsContainer.innerHTML = "";
+    currentQ.options.forEach((option, index) => {
+        const button = document.createElement('button');
+        button.textContent = option;
+        button.classList.add('btn', 'option-btn');
+        button.addEventListener('click', () => selectAnswer(index, button));
+        optionsContainer.appendChild(button);
+    });
+
+    // Jalankan timer
+    timerInterval = setInterval(() => {
+        timeLeft--;
+        updateTimerDisplay();
+        if (timeLeft <= 0) {
+            clearInterval(timerInterval);
+            handleTimeout();
+        }
+    }, 1000);
+}
+
+function updateTimerDisplay() {
+    timerDisplay.textContent = `⏱️ ${timeLeft}s`;
+}
+
+function selectAnswer(selectedIndex, selectedBtn) {
+    clearInterval(timerInterval);
+    const currentQ = questions[currentQuestionIndex];
+    const buttons = document.querySelectorAll('.option-btn');
+
+    // Matikan semua tombol agar tidak bisa diklik dua kali
+    buttons.forEach(btn => btn.disabled = true);
+
+    if (selectedIndex === currentQ.answer) {
+        selectedBtn.classList.add('correct');
+        score += 20;
+        scoreDisplay.textContent = `Skor: ${score}`;
+        feedback.textContent = "Benar! Hebat 🎉";
+        feedback.style.color = "#27ae60";
+    } else {
+        selectedBtn.classList.add('wrong');
+        buttons[currentQ.answer].classList.add('correct');
+        feedback.textContent = "Kurang tepat! Cek jawaban hijau.";
+        feedback.style.color = "#c0392b";
+    }
+
+    setTimeout(nextQuestion, 1500);
+}
+
+function handleTimeout() {
+    const currentQ = questions[currentQuestionIndex];
+    const buttons = document.querySelectorAll('.option-btn');
+    buttons.forEach(btn => btn.disabled = true);
+    buttons[currentQ.answer].classList.add('correct');
+    
+    feedback.textContent = "Waktu habis! ⏰";
+    feedback.style.color = "#e74c3c";
+    setTimeout(nextQuestion, 1500);
+}
+
+function nextQuestion() {
+    currentQuestionIndex++;
+    if (currentQuestionIndex < questions.length) {
+        loadQuestion();
+    } else {
+        showResult();
+    }
+}
+
+function showResult() {
+    progressFill.style.width = '100%';
+    quizScreen.classList.remove('active');
+    resultScreen.classList.add('active');
+
+    document.getElementById('final-score-text').textContent = `Skor Akhir Kamu: ${score} / ${questions.length * 20}`;
+    
+    const messageEl = document.getElementById('result-message');
+    if (score === 100) {
+        messageEl.textContent = "Sempurna! Penguasaan materi luar biasa! 🏆";
+    } else if (score >= 60) {
+        messageEl.textContent = "Kerja bagus! Terus berlatih agar makin mahir! 👍";
+    } else {
+        messageEl.textContent = "Jangan menyerah! Coba lagi untuk skor lebih tinggi! 💪";
+    }
+}
